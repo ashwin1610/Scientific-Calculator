@@ -4,6 +4,7 @@ import Display from "./Display";
 import { BUTTONS } from "../constants/button";
 import { evaluateExpression } from "../utils/calculate";
 import { getShadowBrackets, formatSup } from "../utils/helper";
+import { REGEX } from "../constants/regex";
 
 const Calculator: React.FC = () => {
   const [input, setInput] = useState("");
@@ -19,7 +20,7 @@ const Calculator: React.FC = () => {
   const lastAns = history[0]?.result || "0";
 
   const handleButtonClick = (btn: string) => {
-    const isDigitToken = /^\d$/.test(btn) || btn === ".";
+    const isDigitToken = REGEX.digitToken.test(btn) || btn === ".";
     const isOperatorOrFunc =
       !isDigitToken &&
       btn !== "(" &&
@@ -37,7 +38,7 @@ const Calculator: React.FC = () => {
 
     if (btn === "EXP") {
       setInput((prev) => {
-        if (prev === "" || /[+\-×÷^]$/.test(prev)) {
+        if (prev === "" || REGEX.operatorEnd.test(prev)) {
           return prev + "1E";
         }
         return prev + "E";
@@ -48,9 +49,8 @@ const Calculator: React.FC = () => {
 
     if (btn === "xʸ" && !isInverse) {
       setInput((prev) => {
-        if (
-          /(sin\(|cos\(|tan\(|log\(|ln\(|√\()$/.test(prev) ||
-          /(arcsin\(|arccos\(|arctan\()$/.test(prev)
+        if (REGEX.trigOrLogEnd.test(prev) ||
+          REGEX.arcTrigEnd.test(prev)
         ) {
           return prev;
         }
@@ -77,7 +77,7 @@ const Calculator: React.FC = () => {
     }
 
     if (btn === "x!") {
-      if (/\($|(sin|cos|tan|log|ln|√)\($/.test(input)) {
+      if (REGEX.factorialInvalid.test(input)) {
         return;
       }
       setInput((prev) => {
@@ -119,8 +119,8 @@ const Calculator: React.FC = () => {
           if (prev.endsWith("^▢")) {
             return prev.slice(0, -2);
           }
-          if (/\^\d+$/.test(prev)) {
-            return prev.replace(/\^\d+$/, "^▢");
+          if (REGEX.powerNumber.test(prev)) {
+            return prev.replace(REGEX.powerReplace, "^▢");
           }
 
           const functions = ["sin(", "cos(", "tan(", "log(", "ln(", "√("];
@@ -140,7 +140,7 @@ const Calculator: React.FC = () => {
       try {
         const exprForEval = input + getShadowBrackets(input);
 
-        if (/[(]$/.test(exprForEval) || /[\+\-\×÷^]$/.test(exprForEval)) {
+        if (REGEX.lastBracket.test(exprForEval) || REGEX.operatorEnd.test(exprForEval)) {
           throw new Error("Incomplete expression");
         }
 
@@ -216,7 +216,7 @@ const Calculator: React.FC = () => {
 
     if (btn === "xʸ" && isInverse) {
       setInput((prev) => {
-        const match = prev.match(/(\d+(\.\d+)?)$/);
+        const match = prev.match(REGEX.trailingNumber);
         if (match) {
           const number = match[0];
           return prev.slice(0, -number.length) + "▢√" + number;
@@ -239,36 +239,36 @@ const Calculator: React.FC = () => {
       }
 
       if (isOperatorOrFunc) {
-        const incompleteFuncPattern = /(log|ln|sin|cos|tan|√)\(▢$/;
-        if (incompleteFuncPattern.test(prev)) {
+        
+        if (REGEX.incompleteFunc.test(prev)) {
           return prev;
         }
       }
 
-      if (/\^▢$/.test(prev) && isDigitToken) {
+      if (REGEX.powerPlaceholder.test(prev) && isDigitToken) {
         return prev.replace(/\^▢$/, `^${btn}`);
       }
-      if (/\^\d+$/.test(prev) && isDigitToken) {
+      if (REGEX.powerNumber.test(prev) && isDigitToken) {
         return prev + btn;
       }
-      if (/\^▢$/.test(prev) && isOperatorOrFunc) {
+      if (REGEX.powerPlaceholder.test(prev) && isOperatorOrFunc) {
         return prev.slice(0, -2) + actualLabel;
       }
-      if (/▢√\d+$/.test(prev) && isDigitToken) {
+      if (REGEX.rootPlaceholderNum.test(prev) && isDigitToken) {
         return prev.replace("▢", btn);
       }
-      if (/▢√\(\d+\)$/.test(prev) && isDigitToken) {
+      if (REGEX.rootPlaceholderGroup.test(prev) && isDigitToken) {
         return prev.replace("▢", btn);
       }
 
-      if (isDigitToken && /(Ans|\)|π|!)$/.test(prev)) {
+      if (isDigitToken && REGEX.afterAnsParenPiFactorial.test(prev)) {
         return prev + "×" + btn;
       }
 
       if (
         !isDigitToken &&
-        /[\d\)π!]$/.test(prev) &&
-        /^[a-zA-Z√]/.test(actualLabel)
+        REGEX.afterDigitParenPiFactorial.test(prev) &&
+        REGEX.startsWithFuncOrRoot.test(actualLabel)
       ) {
         return prev + actualLabel;
       }
@@ -306,7 +306,7 @@ const Calculator: React.FC = () => {
   };
 
   const getButtonClass = (label: string): "numeric" | "operator" | "equal" => {
-    if (/^\d$/.test(label)) return "numeric";
+    if (REGEX.digitToken.test(label)) return "numeric";
     if (label === "=") return "equal";
     return "operator";
   };

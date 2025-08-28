@@ -1,4 +1,5 @@
 import { factorial, replaceNestedSqrt, getShadowBrackets } from "./helper";
+import { FUNCTIONS } from "../constants/functions";
 
 export const evaluateExpression = (
   expression: string,
@@ -16,8 +17,8 @@ export const evaluateExpression = (
       .replace(/÷/g, "/")
       .replace(/×/g, "*")
       .replace(/−/g, "-")
-      .replace(/π/g, `${Math.PI}`)
-      .replace(/e(?![a-zA-Z])/g, `${Math.E}`);
+      .replace(/π/g, `${FUNCTIONS.PI}`)
+      .replace(/e(?![a-zA-Z])/g, `${FUNCTIONS.E}`);
 
     expr = expr + getShadowBrackets(expr);
 
@@ -35,9 +36,9 @@ export const evaluateExpression = (
     expr = replaceNestedSqrt(expr);
 
     let replaced = expr
-      .replace(/log/g, "Math.log10")
-      .replace(/ln/g, "Math.log")
-      .replace(/e\^/g, "Math.exp")
+      .replace(/log/g, "FUNCTIONS.LOG10")
+      .replace(/ln/g, "FUNCTIONS.LN")
+      .replace(/e\^/g, "FUNCTIONS.EXP")
       .replace(/10\^/g, "10**")
       .replace(/arcsin/g, "asin")
       .replace(/arccos/g, "acos")
@@ -52,19 +53,19 @@ export const evaluateExpression = (
 
     const degToRad = (deg: number) => deg * (Math.PI / 180);
 
-    const sin = isRadian ? Math.sin : (x: number) => Math.sin(degToRad(x));
-    const cos = isRadian ? Math.cos : (x: number) => Math.cos(degToRad(x));
-    const tan = isRadian ? Math.tan : (x: number) => Math.tan(degToRad(x));
+    const sin = isRadian ? FUNCTIONS.SIN : (x: number) => FUNCTIONS.SIN(degToRad(x));
+    const cos = isRadian ? FUNCTIONS.COS : (x: number) => FUNCTIONS.COS(degToRad(x));
+    const tan = isRadian ? FUNCTIONS.TAN : (x: number) => FUNCTIONS.TAN(degToRad(x));
 
     const asin = isRadian
-      ? Math.asin
-      : (x: number) => (Math.asin(x) * 180) / Math.PI;
+      ? FUNCTIONS.ASIN
+      : (x: number) => (FUNCTIONS.ASIN(x) * 180) / Math.PI;
     const acos = isRadian
-      ? Math.acos
-      : (x: number) => (Math.acos(x) * 180) / Math.PI;
+      ? FUNCTIONS.ACOS
+      : (x: number) => (FUNCTIONS.ACOS(x) * 180) / Math.PI;
     const atan = isRadian
-      ? Math.atan
-      : (x: number) => (Math.atan(x) * 180) / Math.PI;
+      ? FUNCTIONS.ATAN
+      : (x: number) => (FUNCTIONS.ATAN(x) * 180) / Math.PI;
 
     const func = new Function(
       "sin",
@@ -74,10 +75,11 @@ export const evaluateExpression = (
       "acos",
       "atan",
       "factorial",
+      "FUNCTIONS",
       `return ${replaced}`
     );
 
-    const result = func(sin, cos, tan, asin, acos, atan, factorial);
+    const result = func(sin, cos, tan, asin, acos, atan, factorial, FUNCTIONS);
     return result.toString();
   } catch {
     return "Error";

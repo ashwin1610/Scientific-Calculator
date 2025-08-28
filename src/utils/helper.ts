@@ -1,3 +1,5 @@
+import { REGEX } from "../constants/regex";
+
 export const escapeHtml = (str: string) =>
   str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -19,9 +21,8 @@ export const formatSup = (input: string): string => {
     if (i >= L) return { type: "text", value: "" };
 
     const rest = s.slice(i);
-    const funcRegex =
-      /^(sin(?:⁻¹|\^-1)?|cos(?:⁻¹|\^-1)?|tan(?:⁻¹|\^-1)?|asin|acos|atan|log|ln|√)\(/;
-    const funcMatch = rest.match(funcRegex);
+
+    const funcMatch = rest.match(REGEX.funcInSup);
 
     if (funcMatch) {
       const funcName = funcMatch[1];
